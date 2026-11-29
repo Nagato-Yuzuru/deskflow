@@ -183,6 +183,28 @@ void KeyMapTests::mapkey()
   QVERIFY(result == nullptr);
 }
 
+void KeyMapTests::mapKey_fnWithoutFnKey_mapsKey()
+{
+  // a macOS server sends F-keys with the fn modifier, a Windows or Linux client has no fn key
+  KeyMap keyMap;
+  KeyMap::KeyItem f5{};
+  f5.m_id = kKeyF5;
+  f5.m_button = 0x74;
+  keyMap.addKeyEntry(f5);
+  keyMap.finish();
+
+  KeyMap::Keystrokes strokes;
+  KeyMap::ModifierToKeys activeModifiers;
+  KeyModifierMask currentState = 0;
+  auto result = keyMap.mapKey(strokes, kKeyF5, 0, activeModifiers, currentState, KeyModifierFn, false, "en");
+
+  QVERIFY(result != nullptr);
+  QCOMPARE(result->m_button, KeyButton(0x74));
+  QCOMPARE(strokes.size(), size_t(1));
+  QCOMPARE(strokes[0].m_data.m_button.m_button, KeyButton(0x74));
+  QVERIFY(strokes[0].m_data.m_button.m_press);
+}
+
 void KeyMapTests::parseModifiers_plusKey_keepsPlusAsKey()
 {
   std::string keystroke = "Control+Shift++";

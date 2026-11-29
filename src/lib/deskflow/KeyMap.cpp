@@ -403,6 +403,10 @@ void KeyMap::initModifierKey(KeyItem &item)
     item.m_generates = KeyModifierAltGr;
     break;
 
+  case kKeyFn:
+    item.m_generates = KeyModifierFn;
+    break;
+
   case kKeyCapsLock:
     item.m_generates = KeyModifierCapsLock;
     item.m_lock = true;
@@ -693,7 +697,9 @@ bool KeyMap::keysForKeyItem(
     const std::string &lang
 ) const
 {
-  static const KeyModifierMask s_notRequiredMask = KeyModifierAltGr | KeyModifierNumLock | KeyModifierScrollLock;
+  // macOS sets fn on F-keys and arrows, and only a macOS client has an fn key
+  static const KeyModifierMask s_notRequiredMask =
+      KeyModifierAltGr | KeyModifierNumLock | KeyModifierScrollLock | KeyModifierFn;
 
   // add keystrokes to adjust the group
   if (group != keyItem.m_group) {
